@@ -112,7 +112,7 @@ class App(ctk.CTk):
                             else:
                                 specs["arch"] = "Ampere (2020-2022)"
                         elif brand == "AMD" and arch == "RDNA 3 / 4 / 5+ (2022-2026)":
-                            if any(k in gpu_name for k in ["9070", "9060", "9050"]):
+                            if any(k in gpu_name for k in ["9070", "9060", "9050", "R9700"]):
                                 specs["arch"] = "RDNA 4 (2025+)"
                             else:
                                 specs["arch"] = "RDNA 3 (2022-2024)"
@@ -459,7 +459,7 @@ class App(ctk.CTk):
             else:
                 arch = "Ampere (2020-2022)"
         elif arch == "RDNA 3 / 4 / 5+ (2022-2026)":
-            if any(k in model_name for k in ["9070", "9060", "9050"]):
+            if any(k in model_name for k in ["9070", "9060", "9050", "R9700"]):
                 arch = "RDNA 4 (2025+)"
             else:
                 arch = "RDNA 3 (2022-2024)"
@@ -667,7 +667,7 @@ class App(ctk.CTk):
         elif arch == "Ampere / Ada (2020-2024)":
             arch = "Ada Lovelace (2022-2024)" if any(k in self.ent_model.get() for k in ["4090", "4080", "4070", "4060"]) else "Ampere (2020-2022)"
         elif arch == "RDNA 3 / 4 / 5+ (2022-2026)":
-            arch = "RDNA 4 (2025+)" if any(k in self.ent_model.get() for k in ["9070", "9060", "9050"]) else "RDNA 3 (2022-2024)"
+            arch = "RDNA 4 (2025+)" if any(k in self.ent_model.get() for k in ["9070", "9060", "9050", "R9700"]) else "RDNA 3 (2022-2024)"
         
         if brand not in ARCH_DATA or arch not in ARCH_DATA[brand]:
             if not from_preset:
@@ -709,7 +709,7 @@ class App(ctk.CTk):
         elif arch == "Ampere / Ada (2020-2024)":
             arch = "Ada Lovelace (2022-2024)" if any(k in self.ent_model.get() for k in ["4090", "4080", "4070", "4060"]) else "Ampere (2020-2022)"
         elif arch == "RDNA 3 / 4 / 5+ (2022-2026)":
-            arch = "RDNA 4 (2025+)" if any(k in self.ent_model.get() for k in ["9070", "9060", "9050"]) else "RDNA 3 (2022-2024)"
+            arch = "RDNA 4 (2025+)" if any(k in self.ent_model.get() for k in ["9070", "9060", "9050", "R9700"]) else "RDNA 3 (2022-2024)"
 
         if brand not in ARCH_DATA or arch not in ARCH_DATA[brand]:
             if not from_preset:
