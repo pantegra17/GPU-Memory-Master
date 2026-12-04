@@ -73,6 +73,7 @@ class App(ctk.CTk):
         self.var_cores = ctk.StringVar(); self.var_clock = ctk.StringVar()
         self.gpu_database = {}
         self.db_source = "loading"
+        self.arch_filter_active = False
         self.msg_queue = queue.Queue()
         
         # Set icon if available
@@ -223,6 +224,7 @@ class App(ctk.CTk):
     def update_arch_list(self, brand):
         archs = list(ARCH_DATA[brand].keys())
         self.combo_arch.configure(values=archs); self.combo_arch.set(PROMPT_ARCH)
+        self.arch_filter_active = False
         
         # Mirroring for unified core counts across all brands
         self.ent_cores.configure(textvariable=self.var_cores); self.ent_ai_cores.configure(textvariable=self.var_cores)
@@ -234,22 +236,24 @@ class App(ctk.CTk):
         self.hide_suggestions()
 
     def on_arch_selected(self, selected_arch):
-        """Hides suggestions and re-filters available models by chosen architecture."""
+        """Hides suggestions and enables architecture filtering for empty-query dropdown browsing."""
+        self.arch_filter_active = True
         self.hide_suggestions()
 
-    def get_available_models(self):
-        """Returns models for the selected brand, filtered by architecture if one is chosen."""
+    def get_available_models(self, filter_by_arch=False):
+        """Returns models for the selected brand, optionally filtered by architecture."""
         brand = self.combo_brand.get()
         if brand not in self.gpu_database:
             return []
         all_models = list(self.gpu_database.get(brand, {}).keys())
-        selected_arch = self.combo_arch.get()
-        if selected_arch and selected_arch not in (PROMPT_ARCH, "") and selected_arch in ARCH_DATA.get(brand, {}):
-            all_models = [
-                m for m in all_models
-                if self.gpu_database[brand][m].get("arch") == selected_arch or
-                   ARCH_ALIASES.get(self.gpu_database[brand][m].get("arch")) == selected_arch
-            ]
+        if filter_by_arch:
+            selected_arch = self.combo_arch.get()
+            if selected_arch and selected_arch not in (PROMPT_ARCH, "") and selected_arch in ARCH_DATA.get(brand, {}):
+                all_models = [
+                    m for m in all_models
+                    if self.gpu_database[brand][m].get("arch") == selected_arch or
+                       ARCH_ALIASES.get(self.gpu_database[brand][m].get("arch")) == selected_arch
+                ]
         return all_models
 
     # --- AUTOCOMPLETE DROPDOWN POPUP ---
@@ -383,7 +387,7 @@ class App(ctk.CTk):
             self.select_model(matches[0])
 
     def toggle_model_dropdown(self):
-        """Toggles model list dropdown when clicking the arrow button (filtered by chosen architecture)."""
+        """Toggles model list dropdown when clicking the arrow button (filtered by manually chosen architecture when empty)."""
         brand = self.combo_brand.get()
         if brand not in ARCH_DATA:
             messagebox.showwarning("Warning", "Please select a brand first!")
@@ -392,8 +396,8 @@ class App(ctk.CTk):
         if self.popup.winfo_ismapped():
             self.hide_suggestions()
         else:
-            all_models = self.get_available_models()
             query = self.ent_model.get().strip().lower()
+            all_models = self.get_available_models(filter_by_arch=self.arch_filter_active and not query)
             matches = [m for m in all_models if query in m.lower()] if query else all_models
             self.show_suggestions(matches)
 
@@ -466,6 +470,7 @@ class App(ctk.CTk):
 
         if arch in ARCH_DATA.get(brand, {}):
             self.combo_arch.set(arch)
+        self.arch_filter_active = False
 
         # 2. Memory Analysis tab
         self.ent_bus.delete(0, "end"); self.ent_bus.insert(0, data.get("bus", ""))
